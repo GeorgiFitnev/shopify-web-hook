@@ -3,6 +3,7 @@ package com.example.demo.service;
 import com.example.demo.dto.PurchaseIngestionRequest;
 import com.example.demo.model.Purchase;
 import com.example.demo.repository.PurchaseRepository;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.stereotype.Service;
@@ -31,6 +32,10 @@ public class PurchaseIngestionService {
 
     public List<Purchase> findByCustomerId(long customerId) {
         return purchaseRepository.findByCustomerId(customerId);
+    }
+
+    public BigDecimal totalSpendByCustomerId(long customerId) {
+        return purchaseRepository.sumTotalPriceByCustomerId(customerId);
     }
 
     private boolean sameDetails(Purchase first, Purchase second) {

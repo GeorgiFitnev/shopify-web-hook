@@ -222,4 +222,57 @@ class PurchaseControllerTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(0));
     }
+
+    @Test
+    void calculatesTotalSpendForCustomerAcrossStores() throws Exception {
+        mockMvc.perform(post("/webhooks/purchases")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "store_id": 501,
+                                  "customer_id": 851,
+                                  "purchase_id": 1001,
+                                  "quantity": 2,
+                                  "total_price": 10.25
+                                }
+                                """))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/webhooks/purchases")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "store_id": 502,
+                                  "customer_id": 851,
+                                  "purchase_id": 1001,
+                                  "quantity": 1,
+                                  "total_price": 4.75
+                                }
+                                """))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/webhooks/purchases")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "store_id": 501,
+                                  "customer_id": 852,
+                                  "purchase_id": 1002,
+                                  "quantity": 1,
+                                  "total_price": 1000.00
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/customers/851/total-spend"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.customer_id").value(851))
+                .andExpect(jsonPath("$.total_spent").value(15.0));
+    }
+
+    @Test
+    void returnsZeroTotalSpendForCustomerWithoutPurchases() throws Exception {
+        mockMvc.perform(get("/customers/999998/total-spend"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.customer_id").value(999998))
+                .andExpect(jsonPath("$.total_spent").value(0));
+    }
 }

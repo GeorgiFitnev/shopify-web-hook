@@ -1,6 +1,7 @@
 package com.example.demo.repository;
 
 import com.example.demo.model.Purchase;
+import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -38,6 +39,14 @@ public class InMemoryPurchaseRepository implements PurchaseRepository {
         return purchases.stream()
                 .filter(purchase -> purchase.customerId() == customerId)
                 .toList();
+    }
+
+    @Override
+    public synchronized BigDecimal sumTotalPriceByCustomerId(long customerId) {
+        return purchases.stream()
+                .filter(purchase -> purchase.customerId() == customerId)
+                .map(Purchase::totalPrice)
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
 }

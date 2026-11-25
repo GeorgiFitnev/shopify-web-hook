@@ -36,6 +36,14 @@ Retrieve all purchases for a customer:
 curl "http://localhost:8080/customers/345/purchases"
 ```
 
+Retrieve a customer's total spend:
+```bash
+curl "http://localhost:8080/customers/345/total-spend"
+```
+
+Total spend is the sum of each matching purchase's `total_price`; customers with no
+purchases receive `0`.
+
 ## Layout
 - `controller/` – REST endpoints
 - `service/` – business logic

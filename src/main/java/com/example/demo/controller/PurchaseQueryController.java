@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import com.example.demo.dto.CustomerTotalSpendResponse;
 import com.example.demo.model.Purchase;
 import com.example.demo.service.PurchaseIngestionService;
 import java.util.List;
@@ -30,5 +31,12 @@ public class PurchaseQueryController {
     @GetMapping("/customers/{customerId}/purchases")
     public List<Purchase> getCustomerPurchases(@PathVariable long customerId) {
         return purchaseIngestionService.findByCustomerId(customerId);
+    }
+
+    @GetMapping("/customers/{customerId}/total-spend")
+    public CustomerTotalSpendResponse getCustomerTotalSpend(@PathVariable long customerId) {
+        return new CustomerTotalSpendResponse(
+                customerId,
+                purchaseIngestionService.totalSpendByCustomerId(customerId));
     }
 }
