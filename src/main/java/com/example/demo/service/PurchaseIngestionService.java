@@ -3,6 +3,8 @@ package com.example.demo.service;
 import com.example.demo.dto.PurchaseIngestionRequest;
 import com.example.demo.model.Purchase;
 import com.example.demo.repository.PurchaseRepository;
+import java.util.List;
+import java.util.Optional;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -21,6 +23,14 @@ public class PurchaseIngestionService {
             throw new PurchaseConflictException(purchase.storeId(), purchase.purchaseId());
         }
         return new IngestionResult(result.purchase(), result.created());
+    }
+
+    public Optional<Purchase> findByStoreIdAndPurchaseId(long storeId, long purchaseId) {
+        return purchaseRepository.findByStoreIdAndPurchaseId(storeId, purchaseId);
+    }
+
+    public List<Purchase> findByCustomerId(long customerId) {
+        return purchaseRepository.findByCustomerId(customerId);
     }
 
     private boolean sameDetails(Purchase first, Purchase second) {

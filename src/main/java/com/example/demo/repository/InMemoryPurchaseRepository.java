@@ -33,4 +33,11 @@ public class InMemoryPurchaseRepository implements PurchaseRepository {
                 .findFirst();
     }
 
+    @Override
+    public synchronized List<Purchase> findByCustomerId(long customerId) {
+        return purchases.stream()
+                .filter(purchase -> purchase.customerId() == customerId)
+                .toList();
+    }
+
 }

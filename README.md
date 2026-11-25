@@ -26,6 +26,16 @@ detection uses the `(store_id, purchase_id)` pair, so the same purchase ID can e
 different stores; reusing the same pair with different details returns `409 Conflict`.
 Purchases are not persisted across application restarts.
 
+Retrieve one purchase using both identifiers:
+```bash
+curl "http://localhost:8080/purchases/909?store_id=123"
+```
+
+Retrieve all purchases for a customer:
+```bash
+curl "http://localhost:8080/customers/345/purchases"
+```
+
 ## Layout
 - `controller/` – REST endpoints
 - `service/` – business logic

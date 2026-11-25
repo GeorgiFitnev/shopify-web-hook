@@ -1,5 +1,6 @@
 package com.example.demo.controller;
 
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -140,5 +141,85 @@ class PurchaseControllerTest {
                 .andExpect(status().isBadRequest());
 
         assertTrue(purchaseRepository.findByStoreIdAndPurchaseId(0, 912).isEmpty());
+    }
+
+    @Test
+    void retrievesPurchaseByStoreAndPurchaseId() throws Exception {
+        mockMvc.perform(post("/webhooks/purchases")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "store_id": 321,
+                                  "customer_id": 654,
+                                  "purchase_id": 930,
+                                  "quantity": 1,
+                                  "total_price": 12.5
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/purchases/930").param("store_id", "321"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.store_id").value(321))
+                .andExpect(jsonPath("$.purchase_id").value(930));
+
+        mockMvc.perform(get("/purchases/930").param("store_id", "322"))
+                .andExpect(status().isNotFound());
+
+        mockMvc.perform(get("/purchases/930"))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void retrievesAllPurchasesForCustomerAcrossStores() throws Exception {
+        mockMvc.perform(post("/webhooks/purchases")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "store_id": 401,
+                                  "customer_id": 741,
+                                  "purchase_id": 931,
+                                  "quantity": 1,
+                                  "total_price": 12.5
+                                }
+                                """))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/webhooks/purchases")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "store_id": 402,
+                                  "customer_id": 741,
+                                  "purchase_id": 931,
+                                  "quantity": 2,
+                                  "total_price": 25.0
+                                }
+                                """))
+                .andExpect(status().isCreated());
+        mockMvc.perform(post("/webhooks/purchases")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "store_id": 401,
+                                  "customer_id": 742,
+                                  "purchase_id": 932,
+                                  "quantity": 1,
+                                  "total_price": 5.0
+                                }
+                                """))
+                .andExpect(status().isCreated());
+
+        mockMvc.perform(get("/customers/741/purchases"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(2))
+                .andExpect(jsonPath("$[0].store_id").value(401))
+                .andExpect(jsonPath("$[1].store_id").value(402));
+    }
+
+    @Test
+    void returnsEmptyListWhenCustomerHasNoPurchases() throws Exception {
+        mockMvc.perform(get("/customers/999999/purchases"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(0));
     }
 }
