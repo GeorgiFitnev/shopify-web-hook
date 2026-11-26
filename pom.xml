@@ -12,10 +12,10 @@
     </parent>
 
     <groupId>com.example</groupId>
-    <artifactId>yotpo-ai-coding-task</artifactId>
+    <artifactId>shopify-webhook-task</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>yotpo-ai-coding-task</name>
-    <description>Hello World starter for coding interviews</description>
+    <name>shopify-webhook-task</name>
+    <description>Shopify purchase webhook ingestion and query service</description>
 
     <properties>
         <java.version>25</java.version>

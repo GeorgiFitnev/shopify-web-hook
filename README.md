@@ -1,6 +1,6 @@
-# yotpo-ai-coding-task
+# shopify-webhook-task
 
-Minimal Spring Boot 3 (Java 25, Maven) starter for coding interviews.
+Spring Boot 3 (Java 25, Maven) application for Shopify purchase webhook ingestion and queries.
 
 ## Run
 ```bash
